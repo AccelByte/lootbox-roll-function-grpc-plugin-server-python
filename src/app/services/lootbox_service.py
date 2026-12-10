@@ -2,12 +2,9 @@
 # This is licensed software from AccelByte Inc, for limitations
 # and restrictions contact your company contract manager.
 
-import json
 import random
 from logging import Logger
 from typing import List, Optional
-
-from google.protobuf.json_format import MessageToDict
 
 from accelbyte_py_sdk import AccelByteSDK
 
@@ -30,8 +27,6 @@ class AsyncLootBoxService(LootBoxServicer):
         self.logger = logger
             
     async def RollLootBoxRewards(self, request: RollLootBoxRewardsRequest, context):
-        self.log_payload(f'{self.RollLootBoxRewards.__name__} request: %s', request)
-
         rewards: List[LootBoxItemInfo.LootBoxRewardObject] = request.itemInfo.lootBoxRewards
         reward_weight_sum: int = 0
         reward_weight_sum = sum(reward.weight for reward in rewards)
@@ -63,14 +58,4 @@ class AsyncLootBoxService(LootBoxServicer):
         response: RollLootBoxRewardsResponse = RollLootBoxRewardsResponse(
             rewards=final_items
         )
-        self.log_payload(f'{self.RollLootBoxRewards.__name__} response: %s', response)
-
         return response
-
-    # noinspection PyShadowingBuiltins
-    def log_payload(self, format : str, payload):
-        if not self.logger:
-            return
-        payload_dict = MessageToDict(payload, preserving_proto_field_name=True)
-        payload_json = json.dumps(payload_dict)
-        self.logger.info(format % payload_json)
